@@ -24,3 +24,13 @@ a {
 button {
   cursor: pointer;
 }
+
+#box {
+  border: 0.125rem solid #000000;
+  padding: 1rem;
+  display: none;
+}
+
+#box.visible {
+  display: block;
+}

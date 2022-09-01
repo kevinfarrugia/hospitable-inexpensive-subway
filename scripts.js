@@ -1,4 +1,4 @@
-function blockingTask (taskNum, ms = 250) {
+function blockingTask (taskNum, ms = 500) {
   // Create the starting mark
   performance.mark(`blocking_task_${taskNum}_mark`);
 
@@ -144,9 +144,25 @@ function chunkingWithRequestIdleCallback () {
   });
 }
 
+function chunkingWithIsInputPending () {
+  const tasks = [
+    blockingTask,
+    blockingTask,
+    blockingTask,
+    blockingTask,
+    blockingTask
+  ];
+  
+  
+}
+
 // Wire up buttons
 document.getElementById("no-chunking").addEventListener("click", noChunking);
 document.getElementById("chunking-with-settimeout").addEventListener("click", chunkingWithSetTimeout);
 document.getElementById("chunking-with-promise-settimeout").addEventListener("click", chunkingWithPromiseSetTimeout);
 document.getElementById("chunking-with-posttask").addEventListener("click", chunkingWithPostTask);
 document.getElementById("chunking-with-requestidlecallback").addEventListener("click", chunkingWithRequestIdleCallback);
+
+document.getElementById("show-box").addEventListener("click", () => {
+  document.getElementById("box").classList.toggle("visible");
+});
