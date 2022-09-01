@@ -15,7 +15,7 @@ function blockingTask (taskNum, ms = 500) {
   performance.measure(`blocking_task_${taskNum}`, `blocking_task_${taskNum}_mark`);
 }
 
-function yieldWithPromise (taskNum) {
+function yieldWithPromise (taskNum = 1) {
   performance.mark(`promise_yield_${taskNum}_mark`);
 
   return new Promise((resolve) => {
@@ -144,16 +144,23 @@ function chunkingWithRequestIdleCallback () {
   });
 }
 
-function chunkingWithIsInputPending () {
+async function chunkingWithIsInputPending () {
   const tasks = [
-    blockingTask,
-    blockingTask,
-    blockingTask,
-    blockingTask,
-    blockingTask
+    [blockingTask, 1],
+    [blockingTask, 2],
+    [blockingTask, 3],
+    [blockingTask, 4],
+    [blockingTask, 5]
   ];
   
-  
+  while (tasks.length > 0) {
+    if (navigator?.scheduling?.isInputPending()) {
+      await yieldWithPromise();
+    } else {
+      const [task, taskNum] = tasks.shift();
+      task(taskNum);
+    }
+  }
 }
 
 // Wire up buttons
@@ -162,7 +169,7 @@ document.getElementById("chunking-with-settimeout").addEventListener("click", ch
 document.getElementById("chunking-with-promise-settimeout").addEventListener("click", chunkingWithPromiseSetTimeout);
 document.getElementById("chunking-with-posttask").addEventListener("click", chunkingWithPostTask);
 document.getElementById("chunking-with-requestidlecallback").addEventListener("click", chunkingWithRequestIdleCallback);
-
+document.getElementById("chunking-with-isinput-pending").addEventListener("click", chunkingWithIsInputPending);
 document.getElementById("show-box").addEventListener("click", () => {
   document.getElementById("box").classList.toggle("visible");
 });
