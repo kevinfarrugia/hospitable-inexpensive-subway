@@ -77,7 +77,7 @@ async function chunkingWithPromiseSetTimeout () {
 
 async function chunkingWithPostTask () {
   const { signal } = new window.TaskController({
-    priority: "user-blocking"
+    priority: "background"
   });
 
   await window.scheduler.postTask(() => {
