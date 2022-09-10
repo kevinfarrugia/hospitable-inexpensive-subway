@@ -76,39 +76,35 @@ async function chunkingWithPromiseSetTimeout () {
 }
 
 async function chunkingWithPostTask () {
-  const { signal } = new window.TaskController({
-    priority: "background"
-  });
-
   await window.scheduler.postTask(() => {
     blockingTask(1);
   }, {
-    signal
+    priority: "user-blocking"
   });
 
   await window.scheduler.postTask(() => {
     blockingTask(2);
   }, {
-    signal
+    priority: "user-blocking"
   });
 
   await window.scheduler.postTask(() => {
     blockingTask(3);
   }, {
-    signal
+    priority: "background"
   });
 
 
   await window.scheduler.postTask(() => {
     blockingTask(4);
   }, {
-    signal
+    priority: "background"
   });
 
   await window.scheduler.postTask(() => {
     blockingTask(5);
   }, {
-    signal
+    priority: "background"
   });
 }
 
