@@ -66,6 +66,7 @@ function noChunking () {
 
 async function chunkingWithPromiseSetTimeout () {
   validateForm();
+  await yield();
   showSpinner();
   await yield();
   saveToDatabase();
