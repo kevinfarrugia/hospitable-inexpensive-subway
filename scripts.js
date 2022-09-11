@@ -18,10 +18,10 @@ function yield () {
 }
 
 /* Functions to simulate work */
-function initForm () {
-  performance.mark(`init_app_mark`);
+function validateForm () {
+  performance.mark(`validate_form_mark`);
   blockingTask(350);
-  performance.measure(`init_app`, `init_app_mark`);
+  performance.measure(`validate_form`, `validate_form_mark`);
 }
 
 function showSpinner () {
@@ -44,14 +44,16 @@ function updateUI () {
   performance.measure(`update_ui`, `update_ui_mark`);
 }
 
-function sendAnalytics () {
+async function sendAnalytics () {
   performance.mark(`send_analytics_mark`);
   blockingTask(100);
   performance.measure(`send_analytics`, `send_analytics_mark`);
+
+  const response = await fetch("/index.html");
 }
 
 function noChunking () {
-  initApp();
+  validateForm();
   showSpinner();
   saveToDatabase();
   updateUI();
@@ -59,12 +61,10 @@ function noChunking () {
 }
 
 async function chunkingWithPromiseSetTimeout () {
-  initApp();
-  await yield();
+  validateForm();
   showSpinner();
   await yield();
   saveToDatabase();
-  await yield();
   updateUI();
   await yield();
   sendAnalytics();
@@ -72,7 +72,7 @@ async function chunkingWithPromiseSetTimeout () {
 
 async function chunkingWithPostTask () {
   await window.scheduler.postTask(() => {
-    initApp();
+    validateForm();
   }, {
     priority: "user-blocking"
   });
@@ -93,7 +93,7 @@ async function chunkingWithPostTask () {
   await window.scheduler.postTask(() => {
     updateUI();
   }, {
-    priority: "background"
+    priority: "user-blocking"
   });
 
   await window.scheduler.postTask(() => {
@@ -105,7 +105,7 @@ async function chunkingWithPostTask () {
 
 async function chunkingWithIsInputPending () {
   const tasks = [
-    [initApp, 1],
+    [validateForm, 1],
     [showSpinner, 2],
     [saveToDatabase, 3],
     [updateUI, 4],
