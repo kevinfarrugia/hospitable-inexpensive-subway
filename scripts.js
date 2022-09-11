@@ -30,12 +30,14 @@ function showSpinner () {
   performance.measure(`show_spinner`, `show_spinner_mark`);
 }
 
-async function saveToDatabase () {
+function saveToDatabase () {
   performance.mark(`save_to_database_mark`);
   blockingTask(250);
   performance.measure(`save_to_database`, `save_to_database_mark`);
 
-  const response = await fetch("/index.html");
+  fetch("/index.html").then(response => {
+    console.dir(response);
+  });
 }
 
 function updateUI () {
@@ -44,12 +46,14 @@ function updateUI () {
   performance.measure(`update_ui`, `update_ui_mark`);
 }
 
-async function sendAnalytics () {
+function sendAnalytics () {
   performance.mark(`send_analytics_mark`);
   blockingTask(100);
   performance.measure(`send_analytics`, `send_analytics_mark`);
 
-  const response = await fetch("/index.html");
+  fetch("/index.html").then(response => {
+    console.dir(response);
+  });
 }
 
 function noChunking () {
