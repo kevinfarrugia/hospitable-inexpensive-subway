@@ -1,157 +1,120 @@
-function blockingTask (taskNum, ms = 500) {
-  // Create the starting mark
-  performance.mark(`blocking_task_${taskNum}_mark`);
-
+function blockingTask (ms = 500) {
   let arr = [];
   const blockingStart = performance.now();
 
-  console.log(`Synthetic task #${taskNum} running for ${ms} ms`);
+  console.log(`Synthetic task running for ${ms} ms`);
 
   while (performance.now() < (blockingStart + ms)) {
     arr.push(Math.random() * performance.now / blockingStart / ms);
   }
-
-  // End the task measure.
-  performance.measure(`blocking_task_${taskNum}`, `blocking_task_${taskNum}_mark`);
 }
 
-function yieldWithPromise (taskNum = 1) {
-  performance.mark(`promise_yield_${taskNum}_mark`);
-
+function yield () {
   return new Promise((resolve) => {
     setTimeout(() => {
       resolve();
-
-      performance.measure(`promise_yield_${taskNum}`, `promise_yield_${taskNum}_mark`);
-    });
+    }, 0);
   });
+}
+
+/* Functions to simulate work */
+function initForm () {
+  performance.mark(`init_app_mark`);
+  blockingTask(350);
+  performance.measure(`init_app`, `init_app_mark`);
+}
+
+function showSpinner () {
+  performance.mark(`show_spinner_mark`);
+  blockingTask(100);
+  performance.measure(`show_spinner`, `show_spinner_mark`);
+}
+
+async function saveToDatabase () {
+  performance.mark(`save_to_database_mark`);
+  blockingTask(250);
+  performance.measure(`save_to_database`, `save_to_database_mark`);
+
+  const response = await fetch("/index.html");
+}
+
+function updateUI () {
+  performance.mark(`update_ui_mark`);
+  blockingTask(125);
+  performance.measure(`update_ui`, `update_ui_mark`);
+}
+
+function sendAnalytics () {
+  performance.mark(`send_analytics_mark`);
+  blockingTask(100);
+  performance.measure(`send_analytics`, `send_analytics_mark`);
 }
 
 function noChunking () {
-  blockingTask(1);
-  blockingTask(2);
-  blockingTask(3);
-  blockingTask(4);
-  blockingTask(5);
-}
-
-function chunkingWithSetTimeout () {
-  blockingTask(1);
-
-  setTimeout(() => {
-    performance.mark(`setTimeout_1_mark`);
-    blockingTask(2);
-    performance.measure(`setTimeout_1`, `setTimeout_1_mark`);
-  });
-
-  setTimeout(() => {
-    performance.mark(`setTimeout_2_mark`);
-    blockingTask(3);
-    performance.measure(`setTimeout_2`, `setTimeout_2_mark`);
-  });
-
-  setTimeout(() => {
-    performance.mark(`setTimeout_3_mark`);
-    blockingTask(4);
-    performance.measure(`setTimeout_3`, `setTimeout_3_mark`);
-  });
-
-  setTimeout(() => {
-    performance.mark(`setTimeout_4_mark`);
-    blockingTask(5);
-    performance.measure(`setTimeout_4`, `setTimeout_4_mark`);
-  });
+  initApp();
+  showSpinner();
+  saveToDatabase();
+  updateUI();
+  sendAnalytics();
 }
 
 async function chunkingWithPromiseSetTimeout () {
-  blockingTask(1);
-  await yieldWithPromise(2);
-  blockingTask(2);
-  await yieldWithPromise(3);
-  blockingTask(3);
-  await yieldWithPromise(4);
-  blockingTask(4);
-  await yieldWithPromise(5);
-  blockingTask(5);
+  initApp();
+  await yield();
+  showSpinner();
+  await yield();
+  saveToDatabase();
+  await yield();
+  updateUI();
+  await yield();
+  sendAnalytics();
 }
 
 async function chunkingWithPostTask () {
   await window.scheduler.postTask(() => {
-    blockingTask(1);
+    initApp();
   }, {
     priority: "user-blocking"
   });
 
   await window.scheduler.postTask(() => {
-    blockingTask(2);
+    showSpinner();
   }, {
     priority: "user-blocking"
   });
 
   await window.scheduler.postTask(() => {
-    blockingTask(3);
+    saveToDatabase();
   }, {
     priority: "background"
   });
 
 
   await window.scheduler.postTask(() => {
-    blockingTask(4);
+    updateUI();
   }, {
     priority: "background"
   });
 
   await window.scheduler.postTask(() => {
-    blockingTask(5);
+    sendAnalytics();
   }, {
     priority: "background"
-  });
-}
-
-function chunkingWithRequestIdleCallback () {
-  requestIdleCallback(() => {
-    performance.mark(`requestIdleCallback_1_mark`);
-    blockingTask(1);
-    performance.measure(`requestIdleCallback_1`, `requestIdleCallback_1_mark`);
-  });
-
-  requestIdleCallback(() => {
-    performance.mark(`requestIdleCallback_2_mark`);
-    blockingTask(2);
-    performance.measure(`requestIdleCallback_2`, `requestIdleCallback_2_mark`);
-  });
-
-  requestIdleCallback(() => {
-    performance.mark(`requestIdleCallback_3_mark`);
-    blockingTask(3);
-    performance.measure(`requestIdleCallback_3`, `requestIdleCallback_3_mark`);
-  });
-
-  requestIdleCallback(() => {
-    performance.mark(`requestIdleCallback_4_mark`);
-    blockingTask(4);
-    performance.measure(`requestIdleCallback_4`, `requestIdleCallback_4_mark`);
-  });
-
-  requestIdleCallback(() => {
-    performance.mark(`requestIdleCallback_5_mark`);
-    blockingTask(5);
-    performance.measure(`requestIdleCallback_5`, `requestIdleCallback_5_mark`);
   });
 }
 
 async function chunkingWithIsInputPending () {
   const tasks = [
-    [blockingTask, 1],
-    [blockingTask, 2],
-    [blockingTask, 3],
-    [blockingTask, 4],
-    [blockingTask, 5]
+    [initApp, 1],
+    [showSpinner, 2],
+    [saveToDatabase, 3],
+    [updateUI, 4],
+    [sendAnalytics, 5]
   ];
   
   while (tasks.length > 0) {
     if (navigator?.scheduling?.isInputPending()) {
-      await yieldWithPromise();
+      await yield();
     } else {
       const [task, taskNum] = tasks.shift();
       task(taskNum);
@@ -161,10 +124,8 @@ async function chunkingWithIsInputPending () {
 
 // Wire up buttons
 document.getElementById("no-chunking").addEventListener("click", noChunking);
-document.getElementById("chunking-with-settimeout").addEventListener("click", chunkingWithSetTimeout);
 document.getElementById("chunking-with-promise-settimeout").addEventListener("click", chunkingWithPromiseSetTimeout);
 document.getElementById("chunking-with-posttask").addEventListener("click", chunkingWithPostTask);
-document.getElementById("chunking-with-requestidlecallback").addEventListener("click", chunkingWithRequestIdleCallback);
 document.getElementById("chunking-with-isinput-pending").addEventListener("click", chunkingWithIsInputPending);
 document.getElementById("show-box").addEventListener("click", () => {
   document.getElementById("box").classList.toggle("visible");
