@@ -11,19 +11,19 @@
   <body>
     <h1>Task chunking demo</h1>
     <h2>Experiment with the following buttons while a performance profiler is running to see the results.</h2>
-    <button id="no-chunking">
+    <button id="no-chunking" tabindex="0">
       Run blocking tasks without chunking
     </button>
-    <button id="chunking-with-promise-settimeout">
+    <button id="chunking-with-promise-settimeout" tabindex="0">
       Run chunked blocking tasks with Promise resolving with setTimeout
     </button>
-    <button id="chunking-with-posttask">
+    <button id="chunking-with-posttask" tabindex="0">
       Run chunked blocking tasks with postTask
     </button>
-    <button id="chunking-with-isinput-pending">
+    <button id="chunking-with-isinput-pending" tabindex="0">
       Run chunked blocked tasks with isInputPending
     </button>
-    <button id="show-box">
+    <button id="show-box" tabindex="0">
       Toggle box
     </button>
     <div id="box">
