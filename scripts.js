@@ -9,7 +9,7 @@ function blockingTask (ms = 500) {
   }
 }
 
-function yield () {
+function yieldToMain () {
   return new Promise((resolve) => {
     setTimeout(() => {
       resolve();
@@ -65,15 +65,28 @@ function noChunking () {
 }
 
 async function chunkingWithPromiseSetTimeout () {
-  validateForm();
-  await yield();
-  showSpinner();
-  await yield();
-  saveToDatabase();
-  updateUI();
-  await yield();
-  sendAnalytics();
+  // Create an array of functions to run:
+  const tasks = [
+    validateForm,
+    showSpinner,
+    saveToDatabase,
+    updateUI,
+    sendAnalytics
+  ]
+
+  // Loop over the tasks:
+  while (tasks.length > 0) {
+    // Shift the first task off the tasks array:
+    const task = tasks.shift();
+
+    // Run the task:
+    task();
+
+    // Yield to the main thread:
+    await yieldToMain();
+  }
 }
+
 
 async function chunkingWithPostTask () {
   await window.scheduler.postTask(() => {
@@ -118,12 +131,14 @@ async function chunkingWithIsInputPending () {
   ];
   
   while (tasks.length > 0) {
-    if (navigator?.scheduling?.isInputPending()) {
-      await yield();
-    } else {
-      const [task, taskNum] = tasks.shift();
-      task(taskNum);
+    const deadline = performance.now() + 50;
+
+    if (navigator?.scheduling?.isInputPending() || performance.now() >= deadline) {
+      await yieldToMain();
     }
+    
+    const [task, taskNum] = tasks.shift();
+    task(taskNum);
   }
 }
 
