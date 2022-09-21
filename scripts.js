@@ -130,9 +130,9 @@ async function chunkingWithIsInputPending () {
     [sendAnalytics, 5]
   ];
   
+  const deadline = performance.now() + 50;
+  
   while (tasks.length > 0) {
-    const deadline = performance.now() + 50;
-
     if (navigator?.scheduling?.isInputPending() || performance.now() >= deadline) {
       await yieldToMain();
     }
