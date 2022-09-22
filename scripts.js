@@ -89,32 +89,32 @@ async function chunkingWithPromiseSetTimeout () {
 
 
 async function chunkingWithPostTask () {
-  await window.scheduler.postTask(() => {
+  window.scheduler.postTask(() => {
     validateForm();
   }, {
     priority: "user-blocking"
   });
 
-  await window.scheduler.postTask(() => {
+  window.scheduler.postTask(() => {
     showSpinner();
   }, {
     priority: "user-blocking"
   });
 
-  await window.scheduler.postTask(() => {
+  window.scheduler.postTask(() => {
     saveToDatabase();
   }, {
     priority: "background"
   });
 
 
-  await window.scheduler.postTask(() => {
+  window.scheduler.postTask(() => {
     updateUI();
   }, {
     priority: "user-blocking"
   });
 
-  await window.scheduler.postTask(() => {
+  window.scheduler.postTask(() => {
     sendAnalytics();
   }, {
     priority: "background"
