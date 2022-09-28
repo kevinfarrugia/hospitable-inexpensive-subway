@@ -1,4 +1,4 @@
-function blockingTask (ms = 500) {
+function blockingTask (ms = 45) {
   let arr = [];
   const blockingStart = performance.now();
 
@@ -20,19 +20,19 @@ function yieldToMain () {
 /* Functions to simulate work */
 function validateForm () {
   performance.mark(`validate_form_mark`);
-  blockingTask(350);
+  blockingTask();
   performance.measure(`validate_form`, `validate_form_mark`);
 }
 
 function showSpinner () {
   performance.mark(`show_spinner_mark`);
-  blockingTask(100);
+  blockingTask();
   performance.measure(`show_spinner`, `show_spinner_mark`);
 }
 
 function saveToDatabase () {
   performance.mark(`save_to_database_mark`);
-  blockingTask(250);
+  blockingTask();
   performance.measure(`save_to_database`, `save_to_database_mark`);
 
   fetch("/index.html").then(response => {
@@ -42,13 +42,13 @@ function saveToDatabase () {
 
 function updateUI () {
   performance.mark(`update_ui_mark`);
-  blockingTask(125);
+  blockingTask();
   performance.measure(`update_ui`, `update_ui_mark`);
 }
 
 function sendAnalytics () {
   performance.mark(`send_analytics_mark`);
-  blockingTask(100);
+  blockingTask();
   performance.measure(`send_analytics`, `send_analytics_mark`);
 
   fetch("/index.html").then(response => {

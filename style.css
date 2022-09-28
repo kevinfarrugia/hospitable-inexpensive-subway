@@ -34,3 +34,7 @@ button {
 #box.visible {
   display: block;
 }
+
+button {
+  outline-color: red;
+}
