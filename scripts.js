@@ -1,4 +1,4 @@
-function blockingTask (ms = 45) {
+function blockingTask (ms = 30) {
   let arr = [];
   const blockingStart = performance.now();
 
