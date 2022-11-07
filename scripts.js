@@ -1,4 +1,4 @@
-function blockingTask (ms = 40) {
+function blockingTask (ms = 80) {
   let arr = [];
   const blockingStart = performance.now();
 
@@ -177,13 +177,10 @@ async function frameAwareChunking () {
   // let deadline = performance.now() + 50;
   
   while (tasks.length > 0) {
-    if (navigator?.scheduling?.isInputPending()) {
-      await frameAwareYield();
-      // deadline += 50;
-    } else {
-      const [task, taskNum] = tasks.shift();
-      task(taskNum);
-    }
+    const [task, taskNum] = tasks.shift();
+
+    await frameAwareYield();
+    task(taskNum);
   }
 }
 
