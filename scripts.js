@@ -17,6 +17,28 @@ function yieldToMain () {
   });
 }
 
+// Note: This will only be true if `schedulerDotYield()` is called before event dispatch
+// Ideally we would have an api for this, perhaps similar to `isFramePending()` though not exactly.
+let needsFrameAfterInput = false;
+
+function frameAwareYield () {
+  if (navigator.scheduling.isInputPending()) {
+    needsFrameAfterInput = true;
+  }
+
+  return new Promise((resolve) => {
+    if (needsFrameAfterInput) {
+      requestAnimationFrame(() => {
+        needsFrameAfterInput = false;
+
+        setTimeout(resolve, 0);
+      });
+    } else { 
+      setTimeout(resolve, 0);
+    }
+  });
+}
+
 /* Functions to simulate work */
 function validateForm () {
   performance.mark(`validate_form_mark`);
@@ -143,11 +165,36 @@ async function chunkingWithIsInputPending () {
   }
 }
 
+async function frameAwareChunking () {
+  const tasks = [
+    [validateForm, 1],
+    [showSpinner, 2],
+    [saveToDatabase, 3],
+    [updateUI, 4],
+    [sendAnalytics, 5]
+  ];
+  
+  // let deadline = performance.now() + 50;
+  
+  while (tasks.length > 0) {
+    if (navigator?.scheduling?.isInputPending()) {
+      await frameAwareYield();
+      // deadline += 50;
+    } else {
+      const [task, taskNum] = tasks.shift();
+      task(taskNum);
+    }
+  }
+}
+
+function toggleVisibility () {
+  document.getElementById("box").classList.toggle("visible");
+}
+
 // Wire up buttons
 document.getElementById("no-chunking").addEventListener("click", noChunking);
 document.getElementById("chunking-with-promise-settimeout").addEventListener("click", chunkingWithPromiseSetTimeout);
 document.getElementById("chunking-with-posttask").addEventListener("click", chunkingWithPostTask);
 document.getElementById("chunking-with-isinput-pending").addEventListener("click", chunkingWithIsInputPending);
-document.getElementById("show-box").addEventListener("click", () => {
-  document.getElementById("box").classList.toggle("visible");
-});
+document.getElementById("chunking-frame-aware").addEventListener("click", frameAwareChunking);
+document.getElementById("show-box").addEventListener("click", toggleVisibility);
