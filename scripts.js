@@ -17,15 +17,7 @@ function yieldToMain () {
   });
 }
 
-// Note: This will only be true if `schedulerDotYield()` is called before event dispatch
-// Ideally we would have an api for this, perhaps similar to `isFramePending()` though not exactly.
-let needsFrameAfterInput = false;
-
-function frameAwareYield () {
-  if (navigator.scheduling.isInputPending()) {
-    needsFrameAfterInput = true;
-  }
-
+function frameAwareYield (needsFrameAfterInput) {
   return new Promise((resolve) => {
     if (needsFrameAfterInput) {
       requestAnimationFrame(() => {
@@ -151,13 +143,10 @@ async function chunkingWithIsInputPending () {
     [updateUI, 4],
     [sendAnalytics, 5]
   ];
-  
-  // let deadline = performance.now() + 50;
-  
+
   while (tasks.length > 0) {
     if (navigator?.scheduling?.isInputPending()) {
       await yieldToMain();
-      // deadline += 50;
     } else {
       const [task, taskNum] = tasks.shift();
       task(taskNum);
@@ -166,31 +155,33 @@ async function chunkingWithIsInputPending () {
 }
 
 async function queueForLater (tasks) {
-  requestIdleCallback(async () => {
-    while (tasks.length > 0) {
-      if (navigator?.scheduling?.isInputPending()) {
-        await yieldToMain();
-
-        continue;
-      }
-
+  while (tasks.length > 0) {
+    if (navigator?.scheduling?.isInputPending()) {
+      await frameAwareYield(true);
+    } else {
       const [task, taskNum] = tasks.shift();
       task(taskNum);
     }
-  });
+  }
 }
 
 async function frameAwareChunking () {
+  // Michal THINKS this is a transition (react-speak)
+  // Minimum amount of work before next paint:
   validateForm();
-  showSpinner();
+  showSpinner(); // <-- "transition" FYI
 
+  // After next paint, do the rest (somehow):
   const tasks = [
     [saveToDatabase, 3],
     [updateUI, 4],
     [sendAnalytics, 5]
   ];
 
-  queueForLater(tasks);
+  // ric queues after next paint
+  requestIdleCallback(() => {
+    queueForLater(tasks);
+  });
 }
 
 function toggleVisibility () {
