@@ -173,13 +173,15 @@ async function frameAwareChunking () {
     [updateUI, 4],
     [sendAnalytics, 5]
   ];
-  
-  // let deadline = performance.now() + 50;
-  
-  while (tasks.length > 0) {
-    const [task, taskNum] = tasks.shift();
 
-    await frameAwareYield();
+  while (tasks.length > 0) {
+    if (navigator?.scheduling?.isInputPending()) {
+      await frameAwareYield();
+
+      continue;
+    }
+
+    const [task, taskNum] = tasks.shift();
     task(taskNum);
   }
 }
