@@ -165,25 +165,32 @@ async function chunkingWithIsInputPending () {
   }
 }
 
+async function queueForLater (tasks) {
+  requestIdleCallback(async () => {
+    while (tasks.length > 0) {
+      if (navigator?.scheduling?.isInputPending()) {
+        await yieldToMain();
+
+        continue;
+      }
+
+      const [task, taskNum] = tasks.shift();
+      task(taskNum);
+    }
+  });
+}
+
 async function frameAwareChunking () {
+  validateForm();
+  showSpinner();
+
   const tasks = [
-    [validateForm, 1],
-    [showSpinner, 2],
     [saveToDatabase, 3],
     [updateUI, 4],
     [sendAnalytics, 5]
   ];
 
-  while (tasks.length > 0) {
-    if (navigator?.scheduling?.isInputPending()) {
-      await frameAwareYield();
-
-      continue;
-    }
-
-    const [task, taskNum] = tasks.shift();
-    task(taskNum);
-  }
+  queueForLater(tasks);
 }
 
 function toggleVisibility () {
