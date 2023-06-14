@@ -11,7 +11,7 @@ function blockingTask (ms = 150) {
 }
 
 function doSomeVisibleWork () {
-  toggleVisibility();
+  document.getElementById("box").classList.toggle("visible");
 }
 
 function doSomeBackgroundWork () {
