@@ -10,11 +10,17 @@ function blockingTask (ms = 150) {
   }
 }
 
+function doSomeVisibleWork () {
+  toggleVisibility();
+}
+
+function doSomeBackgroundWork () {
+  blockingTask();
+}
+
 function yieldToMain () {
   return new Promise((resolve) => {
-    setTimeout(() => {
-      resolve();
-    }, 0);
+    setTimeout(resolve, 0);
   });
 }
 
@@ -33,60 +39,50 @@ function frameAwareYield (needsFrameAfterInput) {
 }
 
 /* Functions to simulate work */
-function validateForm () {
-  performance.mark(`validate_form_mark`);
+function workItemA () {
   blockingTask();
-  performance.measure(`validate_form`, `validate_form_mark`);
 }
 
-function showSpinner () {
-  performance.mark(`show_spinner_mark`);
+function workItemB () {
   blockingTask();
-  performance.measure(`show_spinner`, `show_spinner_mark`);
 }
 
-function saveToDatabase () {
-  performance.mark(`save_to_database_mark`);
+function workItemC () {
   blockingTask();
-  performance.measure(`save_to_database`, `save_to_database_mark`);
 
-  fetch("/index.html").then(response => {
-    console.dir(response);
-  });
+  // fetch("/index.html").then(response => {
+  //   console.dir(response);
+  // });
 }
 
-function updateUI () {
-  performance.mark(`update_ui_mark`);
+function workItemD () {
   blockingTask();
-  performance.measure(`update_ui`, `update_ui_mark`);
 }
 
-function sendAnalytics () {
-  performance.mark(`send_analytics_mark`);
+function workItemE () {
   blockingTask();
-  performance.measure(`send_analytics`, `send_analytics_mark`);
 
-  fetch("/index.html").then(response => {
-    console.dir(response);
-  });
+  // fetch("/index.html").then(response => {
+  //   console.dir(response);
+  // });
 }
 
 function noChunking () {
-  validateForm();
-  showSpinner();
-  saveToDatabase();
-  updateUI();
-  sendAnalytics();
+  workItemA();
+  workItemB();
+  workItemC();
+  workItemD();
+  workItemE();
 }
 
 async function chunkingWithPromiseSetTimeout () {
   // Create an array of functions to run:
   const tasks = [
-    validateForm,
-    showSpinner,
-    saveToDatabase,
-    updateUI,
-    sendAnalytics
+    workItemA,
+    workItemB,
+    workItemC,
+    workItemD,
+    workItemE
   ]
 
   // Loop over the tasks:
@@ -104,32 +100,32 @@ async function chunkingWithPromiseSetTimeout () {
 
 async function chunkingWithPostTask () {
   window.scheduler.postTask(() => {
-    validateForm();
+    workItemA();
   }, {
     priority: "user-blocking"
   });
 
   window.scheduler.postTask(() => {
-    showSpinner();
+    workItemB();
   }, {
     priority: "user-blocking"
   });
 
   window.scheduler.postTask(() => {
-    saveToDatabase();
+    workItemC();
   }, {
     priority: "background"
   });
 
 
   window.scheduler.postTask(() => {
-    updateUI();
+    workItemD();
   }, {
     priority: "user-blocking"
   });
 
   window.scheduler.postTask(() => {
-    sendAnalytics();
+    workItemE();
   }, {
     priority: "background"
   });
@@ -137,11 +133,11 @@ async function chunkingWithPostTask () {
 
 async function chunkingWithIsInputPending () {
   const tasks = [
-    [validateForm, 1],
-    [showSpinner, 2],
-    [saveToDatabase, 3],
-    [updateUI, 4],
-    [sendAnalytics, 5]
+    [workItemA, 1],
+    [workItemB, 2],
+    [workItemC, 3],
+    [workItemD, 4],
+    [workItemE, 5]
   ];
 
   while (tasks.length > 0) {
@@ -168,14 +164,14 @@ async function queueForLater (tasks) {
 async function frameAwareChunking () {
   // Michal THINKS this is a transition (react-speak)
   // Minimum amount of work before next paint:
-  validateForm();
-  showSpinner(); // <-- "transition" FYI
+  workItemA();
+  workItemB(); // <-- "transition" FYI
 
   // After next paint, do the rest (somehow):
   const tasks = [
-    [saveToDatabase, 3],
-    [updateUI, 4],
-    [sendAnalytics, 5]
+    [workItemC, 3],
+    [workItemD, 4],
+    [workItemE, 5]
   ];
 
   // ric queues after next paint
@@ -188,11 +184,11 @@ async function useSchedulerDotYield ({ target }) {
   if ("scheduler" in window && "yield" in scheduler) {
     // Create an array of functions to run:
     const tasks = [
-      validateForm,
-      showSpinner,
-      saveToDatabase,
-      updateUI,
-      sendAnalytics
+      workItemA,
+      workItemB,
+      workItemC,
+      workItemD,
+      workItemE
     ]
 
     // Loop over the tasks:
