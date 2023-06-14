@@ -1,3 +1,4 @@
+/* global scheduler */
 function blockingTask (ms = 150) {
   let arr = [];
   const blockingStart = performance.now();
@@ -101,7 +102,6 @@ async function chunkingWithPromiseSetTimeout () {
   }
 }
 
-
 async function chunkingWithPostTask () {
   window.scheduler.postTask(() => {
     validateForm();
@@ -184,8 +184,45 @@ async function frameAwareChunking () {
   });
 }
 
+async function useSchedulerDotYield ({ target }) {
+  if ("scheduler" in window && "yield" in scheduler) {
+    // Create an array of functions to run:
+    const tasks = [
+      validateForm,
+      showSpinner,
+      saveToDatabase,
+      updateUI,
+      sendAnalytics
+    ]
+
+    // Loop over the tasks:
+    while (tasks.length > 0) {
+      // Shift the first task off the tasks array:
+      const task = tasks.shift();
+
+      // Run the task:
+      task();
+
+      // Yield to the main thread:
+      await scheduler.yield();
+    }
+  } else {
+    target.setAttribute("disabled", true);
+    alert("scheduler.yield isn't avaialable in this browser.");
+  }
+}
+
 function toggleVisibility () {
   document.getElementById("box").classList.toggle("visible");
+}
+
+function injectThirdPartyBlockingTasksScript ({ target }) {
+  const scriptEl = document.createElement("script");
+  scriptEl.src = "https://bad-iframe.glitch.me/long-tasker.js";
+  scriptEl.crossOrigin = "anonymous";
+  
+  document.body.append(scriptEl);
+  target.setAttribute("disabled", true);
 }
 
 // Wire up buttons
@@ -195,3 +232,8 @@ document.getElementById("chunking-with-posttask").addEventListener("click", chun
 document.getElementById("chunking-with-isinput-pending").addEventListener("click", chunkingWithIsInputPending);
 document.getElementById("chunking-frame-aware").addEventListener("click", frameAwareChunking);
 document.getElementById("show-box").addEventListener("click", toggleVisibility);
+document.getElementById("scheduler-yield").addEventListener("click", useSchedulerDotYield);
+document.getElementById("load-third-party-blocking-tasks").addEventListener("click", injectThirdPartyBlockingTasksScript, { once: true });
+document.getElementById("reload-page").addEventListener("click", () => {
+  location.reload();
+});
