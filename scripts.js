@@ -39,50 +39,42 @@ function frameAwareYield (needsFrameAfterInput) {
 }
 
 /* Functions to simulate work */
-function workItemA () {
+function visibleWorkItemA () {
+  document.getElementById("box").classList.toggle("visible");
+}
+
+function backgroundWorkItemB () {
   blockingTask();
 }
 
-function workItemB () {
+function visibleWorkItemC () {
+  document.getElementById("box").classList.toggle("visible");
+}
+
+function backgroundWorkItemD () {
   blockingTask();
 }
 
-function workItemC () {
-  blockingTask();
-
-  // fetch("/index.html").then(response => {
-  //   console.dir(response);
-  // });
-}
-
-function workItemD () {
-  blockingTask();
-}
-
-function workItemE () {
-  blockingTask();
-
-  // fetch("/index.html").then(response => {
-  //   console.dir(response);
-  // });
+function visibleWorkItemE () {
+  document.getElementById("box").classList.toggle("visible");
 }
 
 function noChunking () {
-  workItemA();
-  workItemB();
-  workItemC();
-  workItemD();
-  workItemE();
+  visibleWorkItemA(),
+  backgroundWorkItemB(),
+  visibleWorkItemC(),
+  backgroundWorkItemD(),
+  visibleWorkItemE()
 }
 
 async function chunkingWithPromiseSetTimeout () {
   // Create an array of functions to run:
   const tasks = [
-    workItemA,
-    workItemB,
-    workItemC,
-    workItemD,
-    workItemE
+    visibleWorkItemA,
+    backgroundWorkItemB,
+    visibleWorkItemC,
+    backgroundWorkItemD,
+    visibleWorkItemE
   ]
 
   // Loop over the tasks:
@@ -100,52 +92,51 @@ async function chunkingWithPromiseSetTimeout () {
 
 async function chunkingWithPostTask () {
   window.scheduler.postTask(() => {
-    workItemA();
+    visibleWorkItemA();
   }, {
     priority: "user-blocking"
   });
 
   window.scheduler.postTask(() => {
-    workItemB();
-  }, {
-    priority: "user-blocking"
-  });
-
-  window.scheduler.postTask(() => {
-    workItemC();
+    backgroundWorkItemB();
   }, {
     priority: "background"
   });
 
-
   window.scheduler.postTask(() => {
-    workItemD();
+    visibleWorkItemC();
   }, {
     priority: "user-blocking"
   });
 
   window.scheduler.postTask(() => {
-    workItemE();
+    backgroundWorkItemD();
   }, {
     priority: "background"
+  });
+
+  window.scheduler.postTask(() => {
+    visibleWorkItemE();
+  }, {
+    priority: "user-blocking"
   });
 }
 
 async function chunkingWithIsInputPending () {
   const tasks = [
-    [workItemA, 1],
-    [workItemB, 2],
-    [workItemC, 3],
-    [workItemD, 4],
-    [workItemE, 5]
+    visibleWorkItemA,
+    backgroundWorkItemB,
+    visibleWorkItemC,
+    backgroundWorkItemD,
+    visibleWorkItemE
   ];
 
   while (tasks.length > 0) {
     if (navigator?.scheduling?.isInputPending()) {
       await yieldToMain();
     } else {
-      const [task, taskNum] = tasks.shift();
-      task(taskNum);
+      const task = tasks.shift();
+      task();
     }
   }
 }
@@ -155,8 +146,8 @@ async function queueForLater (tasks) {
     if (navigator?.scheduling?.isInputPending()) {
       await frameAwareYield(true);
     } else {
-      const [task, taskNum] = tasks.shift();
-      task(taskNum);
+      const task = tasks.shift();
+      task();
     }
   }
 }
@@ -164,14 +155,14 @@ async function queueForLater (tasks) {
 async function frameAwareChunking () {
   // Michal THINKS this is a transition (react-speak)
   // Minimum amount of work before next paint:
-  workItemA();
-  workItemB(); // <-- "transition" FYI
+  visibleWorkItemA();
+  backgroundWorkItemB(); // <-- "transition" FYI
 
   // After next paint, do the rest (somehow):
   const tasks = [
-    [workItemC, 3],
-    [workItemD, 4],
-    [workItemE, 5]
+    visibleWorkItemC,
+    backgroundWorkItemD,
+    visibleWorkItemE
   ];
 
   // ric queues after next paint
@@ -184,11 +175,11 @@ async function useSchedulerDotYield ({ target }) {
   if ("scheduler" in window && "yield" in scheduler) {
     // Create an array of functions to run:
     const tasks = [
-      workItemA,
-      workItemB,
-      workItemC,
-      workItemD,
-      workItemE
+      visibleWorkItemA,
+      backgroundWorkItemB,
+      visibleWorkItemC,
+      backgroundWorkItemD,
+      visibleWorkItemE
     ]
 
     // Loop over the tasks:
