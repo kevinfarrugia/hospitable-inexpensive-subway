@@ -1,5 +1,5 @@
 /* global scheduler */
-function blockingTask (ms = 150) {
+function blockingTask (ms = 80) {
   let arr = [];
   const blockingStart = performance.now();
 
@@ -40,6 +40,7 @@ function frameAwareYield (needsFrameAfterInput) {
 
 /* Functions to simulate work */
 function visibleWorkItemA () {
+  blockingTask(40);
   document.getElementById("box").classList.toggle("visible");
 }
 
@@ -48,6 +49,7 @@ function backgroundWorkItemB () {
 }
 
 function visibleWorkItemC () {
+  blockingTask(40);
   document.getElementById("box").classList.toggle("visible");
 }
 
@@ -56,6 +58,7 @@ function backgroundWorkItemD () {
 }
 
 function visibleWorkItemE () {
+  blockingTask(40);
   document.getElementById("box").classList.toggle("visible");
 }
 
