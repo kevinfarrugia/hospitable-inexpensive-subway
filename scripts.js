@@ -40,7 +40,7 @@ function frameAwareYield (needsFrameAfterInput) {
 
 /* Functions to simulate work */
 function visibleWorkItemA () {
-  blockingTask(40);
+  blockingTask();
   document.getElementById("box").classList.toggle("visible");
 }
 
@@ -49,7 +49,7 @@ function backgroundWorkItemB () {
 }
 
 function visibleWorkItemC () {
-  blockingTask(40);
+  blockingTask();
   document.getElementById("box").classList.toggle("visible");
 }
 
@@ -58,7 +58,7 @@ function backgroundWorkItemD () {
 }
 
 function visibleWorkItemE () {
-  blockingTask(40);
+  blockingTask();
   document.getElementById("box").classList.toggle("visible");
 }
 
