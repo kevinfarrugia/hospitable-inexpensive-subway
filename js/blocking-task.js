@@ -1,0 +1,10 @@
+export default function (ms = 80) {
+  let arr = [];
+  const blockingStart = performance.now();
+
+  console.log(`Synthetic task running for ${ms} ms`);
+
+  while (performance.now() < (blockingStart + ms)) {
+    arr.push(Math.random() * performance.now / blockingStart / ms);
+  }
+}

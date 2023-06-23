@@ -1,14 +1,16 @@
 /* global scheduler */
-function blockingTask (ms = 80) {
-  let arr = [];
-  const blockingStart = performance.now();
 
-  console.log(`Synthetic task running for ${ms} ms`);
+/* Utility functions */
+import blockingTask from "/js/blocking-task.js";
+import yieldToMain from "/js/yield-to-main.js";
+import queueForLater from "/js/queue-for-later.js";
 
-  while (performance.now() < (blockingStart + ms)) {
-    arr.push(Math.random() * performance.now / blockingStart / ms);
-  }
-}
+/* Functions to simulate work */
+import visibleWorkItemA from "/js/visible-work-item.js";
+import backgroundWorkItemB from "/js/background-work-item.js";
+import visibleWorkItemC from "/js/visible-work-item.js";
+import backgroundWorkItemD from "/js/background-work-item.js";
+import visibleWorkItemE from "/js/visible-work-item.js";
 
 function doSomeVisibleWork () {
   document.getElementById("box").classList.toggle("visible");
@@ -16,50 +18,6 @@ function doSomeVisibleWork () {
 
 function doSomeBackgroundWork () {
   blockingTask();
-}
-
-function yieldToMain () {
-  return new Promise(resolve => {
-    setTimeout(resolve, 0);
-  });
-}
-
-function frameAwareYield (needsFrameAfterInput) {
-  return new Promise((resolve) => {
-    if (needsFrameAfterInput) {
-      requestAnimationFrame(() => {
-        needsFrameAfterInput = false;
-
-        setTimeout(resolve, 0);
-      });
-    } else { 
-      setTimeout(resolve, 0);
-    }
-  });
-}
-
-/* Functions to simulate work */
-function visibleWorkItemA () {
-  blockingTask();
-  document.getElementById("box").classList.toggle("visible");
-}
-
-function backgroundWorkItemB () {
-  blockingTask();
-}
-
-function visibleWorkItemC () {
-  blockingTask();
-  document.getElementById("box").classList.toggle("visible");
-}
-
-function backgroundWorkItemD () {
-  blockingTask();
-}
-
-function visibleWorkItemE () {
-  blockingTask();
-  document.getElementById("box").classList.toggle("visible");
 }
 
 function noChunking () {
@@ -137,17 +95,6 @@ async function chunkingWithIsInputPending () {
   while (tasks.length > 0) {
     if (navigator?.scheduling?.isInputPending()) {
       await yieldToMain();
-    } else {
-      const task = tasks.shift();
-      task();
-    }
-  }
-}
-
-async function queueForLater (tasks) {
-  while (tasks.length > 0) {
-    if (navigator?.scheduling?.isInputPending()) {
-      await frameAwareYield(true);
     } else {
       const task = tasks.shift();
       task();
