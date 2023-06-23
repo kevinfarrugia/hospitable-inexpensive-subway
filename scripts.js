@@ -30,42 +30,17 @@ function doSomeBackgroundWork () {
 }
 
 async function doVisibleWork () {
-  const tasks = [
-    visibleWorkItemA,
-    visibleWorkItemC,
-    visibleWorkItemE
-  ];
-
-  // Loop over the tasks:
-  while (tasks.length > 0) {
-    // Shift the first task off the tasks array:
-    const task = tasks.shift();
-
-    // Run the task:
-    task();
-
-    // Yield to the main thread:
-    await scheduler.yield({ signal: 'inherit' });
-  }
+  visibleWorkItemA();
+  await scheduler.yield({ signal: 'inherit' });
+  visibleWorkItemC();
+  await scheduler.yield({ signal: 'inherit' });
+  visibleWorkItemE();
 }
 
 async function doBackgroundWork () {
-  const tasks = [
-    backgroundWorkItemB,
-    backgroundWorkItemD
-  ];
-
-  // Loop over the tasks:
-  while (tasks.length > 0) {
-    // Shift the first task off the tasks array:
-    const task = tasks.shift();
-
-    // Run the task:
-    task();
-
-    // Yield to the main thread:
-    await scheduler.yield({ signal: 'inherit' });
-  }
+  backgroundWorkItemB();
+  await scheduler.yield({ signal: 'inherit', priority: 'user-blocking' });
+  backgroundWorkItemD();
 }
 
 function noChunking () {
