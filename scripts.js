@@ -4,6 +4,8 @@
 import blockingTask from "/js/blocking-task.js";
 import yieldToMain from "/js/yield-to-main.js";
 import queueForLater from "/js/queue-for-later.js";
+import toggleVisibility from "/js/toggle-visibility.js";
+import injectThirdPartyBlockingTasksScript from "/js/inject-third-party-blocking-tasks-script.js";
 
 /* Functions to simulate work */
 import visibleWorkItemA from "/js/visible-work-item.js";
@@ -147,19 +149,6 @@ async function useSchedulerDotYield ({ target }) {
     target.setAttribute("disabled", true);
     alert("scheduler.yield isn't avaialable in this browser.");
   }
-}
-
-function toggleVisibility () {
-  document.getElementById("box").classList.toggle("visible");
-}
-
-function injectThirdPartyBlockingTasksScript ({ target }) {
-  const scriptEl = document.createElement("script");
-  scriptEl.src = "https://bad-iframe.glitch.me/long-tasker.js";
-  scriptEl.crossOrigin = "anonymous";
-  
-  document.body.append(scriptEl);
-  target.setAttribute("disabled", true);
 }
 
 // Wire up buttons
