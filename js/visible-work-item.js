@@ -1,4 +1,4 @@
-import { blockingTask } from "/js/blocking-task.js";
+import { blockingTask } from "/js/utils/blocking-task.js";
 
 export function visibleWorkItem () {
   blockingTask();

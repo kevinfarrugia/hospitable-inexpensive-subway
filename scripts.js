@@ -14,12 +14,26 @@ import { visibleWorkItem as visibleWorkItemC } from "/js/visible-work-item.js";
 import { backgroundWorkItem as backgroundWorkItemD } from "/js/background-work-item.js";
 import { visibleWorkItem as visibleWorkItemE } from "/js/visible-work-item.js";
 
+/* Functions that do work using a variety of task management patterns */
+// TODO
+
 function doSomeVisibleWork () {
   document.getElementById("box").classList.toggle("visible");
 }
 
 function doSomeBackgroundWork () {
   blockingTask();
+}
+
+function doVisibleWork () {
+  visibleWorkItemA();
+  visibleWorkItemC();
+  visibleWorkItemE();
+}
+
+function doBackgroundWork () {
+  backgroundWorkItemB();
+  backgroundWorkItemD();
 }
 
 function noChunking () {
@@ -55,11 +69,8 @@ async function chunkingWithPromiseSetTimeout () {
 
 async function chunkingWithPostTask ({ target }) {
   if ("scheduler" in window && "postTask" in scheduler) {
-    scheduler.postTask(visibleWorkItemA, { priority: "user-blocking" });
-    scheduler.postTask(backgroundWorkItemB, { priority: "background" });
-    scheduler.postTask(visibleWorkItemC, { priority: "user-blocking" });
-    scheduler.postTask(backgroundWorkItemD, { priority: "background" });
-    scheduler.postTask(visibleWorkItemE, { priority: "user-blocking" });
+    scheduler.postTask(doBackgroundWork, { priority: "background" });
+    scheduler.postTask(doVisibleWork, { priority: "user-blocking" });
   } else {
     target.setAttribute("disabled", true);
     alert("scheduler.postTask isn't avaialable in this browser.");

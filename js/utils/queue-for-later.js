@@ -1,4 +1,4 @@
-import { frameAwareYield } from "/js/frame-aware-yield.js";
+import { frameAwareYield } from "/js/utils/frame-aware-yield.js";
 
 export async function queueForLater (tasks) {
   while (tasks.length > 0) {
