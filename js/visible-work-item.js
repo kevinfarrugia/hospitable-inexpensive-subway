@@ -1,6 +1,6 @@
-import blockingTask from "/js/blocking-task.js";
+import { blockingTask } from "/js/blocking-task.js";
 
-export default function () {
+export function visibleWorkItem () {
   blockingTask();
   document.getElementById("box").classList.toggle("visible");
 }

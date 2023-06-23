@@ -1,6 +1,6 @@
-import frameAwareYield from "/js/frame-aware-yield.js";
+import { frameAwareYield } from "/js/frame-aware-yield.js";
 
-export default async function (tasks) {
+export async function queueForLater (tasks) {
   while (tasks.length > 0) {
     if (navigator?.scheduling?.isInputPending()) {
       await frameAwareYield(true);

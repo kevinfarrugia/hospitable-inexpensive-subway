@@ -1,5 +1,5 @@
-import blockingTask from "/js/blocking-task.js";
+import { blockingTask } from "/js/blocking-task.js";
 
-export default function () {
+export function backgroundWorkItem () {
   blockingTask();
 }

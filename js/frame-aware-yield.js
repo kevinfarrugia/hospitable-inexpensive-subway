@@ -1,4 +1,4 @@
-export default function (needsFrameAfterInput) {
+export function frameAwareYield (needsFrameAfterInput) {
   return new Promise((resolve) => {
     if (needsFrameAfterInput) {
       requestAnimationFrame(() => {

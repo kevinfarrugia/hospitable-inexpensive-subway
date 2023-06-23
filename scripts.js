@@ -1,18 +1,18 @@
 /* global scheduler */
 
 /* Utility functions */
-import blockingTask from "/js/blocking-task.js";
-import yieldToMain from "/js/yield-to-main.js";
-import queueForLater from "/js/queue-for-later.js";
-import toggleVisibility from "/js/toggle-visibility.js";
-import injectThirdPartyBlockingTasksScript from "/js/inject-third-party-blocking-tasks-script.js";
+import { blockingTask } from "/js/blocking-task.js";
+import { yieldToMain } from "/js/yield-to-main.js";
+import { queueForLater } from "/js/queue-for-later.js";
+import { toggleVisibility } from "/js/toggle-visibility.js";
+import { injectThirdPartyBlockingTasksScript } from "/js/inject-third-party-blocking-tasks-script.js";
 
 /* Functions to simulate work */
-import visibleWorkItemA from "/js/visible-work-item.js";
-import backgroundWorkItemB from "/js/background-work-item.js";
-import visibleWorkItemC from "/js/visible-work-item.js";
-import backgroundWorkItemD from "/js/background-work-item.js";
-import visibleWorkItemE from "/js/visible-work-item.js";
+import { visibleWorkItem as visibleWorkItemA } from "/js/visible-work-item.js";
+import { backgroundWorkItem as backgroundWorkItemB } from "/js/background-work-item.js";
+import { visibleWorkItem as visibleWorkItemC } from "/js/visible-work-item.js";
+import { backgroundWorkItem as backgroundWorkItemD } from "/js/background-work-item.js";
+import { visibleWorkItem as visibleWorkItemE } from "/js/visible-work-item.js";
 
 function doSomeVisibleWork () {
   document.getElementById("box").classList.toggle("visible");
@@ -53,36 +53,17 @@ async function chunkingWithPromiseSetTimeout () {
   }
 }
 
-async function chunkingWithPostTask () {
-  window.scheduler.postTask(() => {
-    visibleWorkItemA();
-  }, {
-    priority: "user-blocking"
-  });
-
-  window.scheduler.postTask(() => {
-    backgroundWorkItemB();
-  }, {
-    priority: "background"
-  });
-
-  window.scheduler.postTask(() => {
-    visibleWorkItemC();
-  }, {
-    priority: "user-blocking"
-  });
-
-  window.scheduler.postTask(() => {
-    backgroundWorkItemD();
-  }, {
-    priority: "background"
-  });
-
-  window.scheduler.postTask(() => {
-    visibleWorkItemE();
-  }, {
-    priority: "user-blocking"
-  });
+async function chunkingWithPostTask ({ target }) {
+  if ("scheduler" in window && "postTask" in scheduler) {
+    scheduler.postTask(visibleWorkItemA, { priority: "user-blocking" });
+    scheduler.postTask(backgroundWorkItemB, { priority: "background" });
+    scheduler.postTask(visibleWorkItemC, { priority: "user-blocking" });
+    scheduler.postTask(backgroundWorkItemD, { priority: "background" });
+    scheduler.postTask(visibleWorkItemE, { priority: "user-blocking" });
+  } else {
+    target.setAttribute("disabled", true);
+    alert("scheduler.postTask isn't avaialable in this browser.");
+  }
 }
 
 async function chunkingWithIsInputPending () {
