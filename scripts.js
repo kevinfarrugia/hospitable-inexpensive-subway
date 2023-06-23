@@ -30,49 +30,42 @@ function doSomeBackgroundWork () {
 }
 
 async function doVisibleWork () {
-  visibleWorkItemA();
-  visibleWorkItemC();
-  visibleWorkItemE();
+  const tasks = [
+    visibleWorkItemA,
+    visibleWorkItemC,
+    visibleWorkItemE
+  ];
 
-  // const tasks = [
-  //   visibleWorkItemA,
-  //   visibleWorkItemC,
-  //   visibleWorkItemE
-  // ];
+  // Loop over the tasks:
+  while (tasks.length > 0) {
+    // Shift the first task off the tasks array:
+    const task = tasks.shift();
 
-  // // Loop over the tasks:
-  // while (tasks.length > 0) {
-  //   // Shift the first task off the tasks array:
-  //   const task = tasks.shift();
+    // Run the task:
+    task();
 
-  //   // Run the task:
-  //   task();
-
-  //   // Yield to the main thread:
-  //   await scheduler.yield();
-  // }
+    // Yield to the main thread:
+    await scheduler.yield();
+  }
 }
 
 async function doBackgroundWork () {
-  backgroundWorkItemB();
-  backgroundWorkItemD();
+  const tasks = [
+    backgroundWorkItemB,
+    backgroundWorkItemD
+  ];
 
-  // const tasks = [
-  //   backgroundWorkItemB,
-  //   backgroundWorkItemD
-  // ];
+  // Loop over the tasks:
+  while (tasks.length > 0) {
+    // Shift the first task off the tasks array:
+    const task = tasks.shift();
 
-  // // Loop over the tasks:
-  // while (tasks.length > 0) {
-  //   // Shift the first task off the tasks array:
-  //   const task = tasks.shift();
+    // Run the task:
+    task();
 
-  //   // Run the task:
-  //   task();
-
-  //   // Yield to the main thread:
-  //   await scheduler.yield();
-  // }
+    // Yield to the main thread:
+    await scheduler.yield();
+  }
 }
 
 function noChunking () {
@@ -108,8 +101,11 @@ async function chunkingWithPromiseSetTimeout () {
 
 async function chunkingWithPostTask ({ target }) {
   if (SCHEDULER_POSTTASK_AVAILABLE) {
-    scheduler.postTask(doBackgroundWork, { priority: "background" });
-    scheduler.postTask(doVisibleWork, { priority: "user-blocking" });
+    const visibleWorkTaskController = new TaskController('user-blocking');
+    const backgroundWorkTaskController = new TaskController('background');
+
+    scheduler.postTask(doBackgroundWork, { signal: backgroundWorkTaskController.signal });
+    scheduler.postTask(doVisibleWork, { signal: visibleWorkTaskController.signal });
   } else {
     target.setAttribute("disabled", true);
     alert("scheduler.postTask isn't avaialable in this browser.");
