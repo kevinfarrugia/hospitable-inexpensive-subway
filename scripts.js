@@ -1,18 +1,22 @@
 /* global scheduler */
 
+/* Constants */
+import { SCHEDULER_POSTTASK_AVAILABLE } from "/js/constants/scheduler-posttask-available.js";
+import { SCHEDULER_YIELD_AVAILABLE } from "/js/constants/scheduler-yield-available.js";
+
 /* Utility functions */
-import { blockingTask } from "/js/blocking-task.js";
-import { yieldToMain } from "/js/yield-to-main.js";
-import { queueForLater } from "/js/queue-for-later.js";
-import { toggleVisibility } from "/js/toggle-visibility.js";
-import { injectThirdPartyBlockingTasksScript } from "/js/inject-third-party-blocking-tasks-script.js";
+import { blockingTask } from "/js/utils/blocking-task.js";
+import { yieldToMain } from "/js/utils/yield-to-main.js";
+import { queueForLater } from "/js/utils/queue-for-later.js";
+import { toggleVisibility } from "/js/utils/toggle-visibility.js";
+import { injectThirdPartyBlockingTasksScript } from "/js/utils/inject-third-party-blocking-tasks-script.js";
 
 /* Functions to simulate work */
-import { visibleWorkItem as visibleWorkItemA } from "/js/visible-work-item.js";
-import { backgroundWorkItem as backgroundWorkItemB } from "/js/background-work-item.js";
-import { visibleWorkItem as visibleWorkItemC } from "/js/visible-work-item.js";
-import { backgroundWorkItem as backgroundWorkItemD } from "/js/background-work-item.js";
-import { visibleWorkItem as visibleWorkItemE } from "/js/visible-work-item.js";
+import { visibleWorkItemA } from "/js/tasks/visible-work-item-a.js";
+import { backgroundWorkItemB } from "/js/tasks/background-work-item-b.js";
+import { visibleWorkItemC } from "/js/tasks/visible-work-item-c.js";
+import { backgroundWorkItemD } from "/js/tasks/background-work-item-d.js";
+import { visibleWorkItemE } from "/js/tasks/visible-work-item-e.js";
 
 /* Functions that do work using a variety of task management patterns */
 // TODO
@@ -25,15 +29,50 @@ function doSomeBackgroundWork () {
   blockingTask();
 }
 
-function doVisibleWork () {
+async function doVisibleWork () {
   visibleWorkItemA();
   visibleWorkItemC();
   visibleWorkItemE();
+
+  // const tasks = [
+  //   visibleWorkItemA,
+  //   visibleWorkItemC,
+  //   visibleWorkItemE
+  // ];
+
+  // // Loop over the tasks:
+  // while (tasks.length > 0) {
+  //   // Shift the first task off the tasks array:
+  //   const task = tasks.shift();
+
+  //   // Run the task:
+  //   task();
+
+  //   // Yield to the main thread:
+  //   await scheduler.yield();
+  // }
 }
 
-function doBackgroundWork () {
+async function doBackgroundWork () {
   backgroundWorkItemB();
   backgroundWorkItemD();
+
+  // const tasks = [
+  //   backgroundWorkItemB,
+  //   backgroundWorkItemD
+  // ];
+
+  // // Loop over the tasks:
+  // while (tasks.length > 0) {
+  //   // Shift the first task off the tasks array:
+  //   const task = tasks.shift();
+
+  //   // Run the task:
+  //   task();
+
+  //   // Yield to the main thread:
+  //   await scheduler.yield();
+  // }
 }
 
 function noChunking () {
@@ -68,7 +107,7 @@ async function chunkingWithPromiseSetTimeout () {
 }
 
 async function chunkingWithPostTask ({ target }) {
-  if ("scheduler" in window && "postTask" in scheduler) {
+  if (SCHEDULER_POSTTASK_AVAILABLE) {
     scheduler.postTask(doBackgroundWork, { priority: "background" });
     scheduler.postTask(doVisibleWork, { priority: "user-blocking" });
   } else {
@@ -116,7 +155,7 @@ async function frameAwareChunking () {
 }
 
 async function useSchedulerDotYield ({ target }) {
-  if ("scheduler" in window && "yield" in scheduler) {
+  if (SCHEDULER_YIELD_AVAILABLE) {
     // Create an array of functions to run:
     const tasks = [
       visibleWorkItemA,
