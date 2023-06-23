@@ -45,7 +45,7 @@ async function doVisibleWork () {
     task();
 
     // Yield to the main thread:
-    await scheduler.yield();
+    await scheduler.yield({ signal: 'inherit' });
   }
 }
 
@@ -64,7 +64,7 @@ async function doBackgroundWork () {
     task();
 
     // Yield to the main thread:
-    await scheduler.yield();
+    await scheduler.yield({ signal: 'inherit' });
   }
 }
 
@@ -101,8 +101,8 @@ async function chunkingWithPromiseSetTimeout () {
 
 async function chunkingWithPostTask ({ target }) {
   if (SCHEDULER_POSTTASK_AVAILABLE) {
-    const visibleWorkTaskController = new TaskController('user-blocking');
-    const backgroundWorkTaskController = new TaskController('background');
+    const visibleWorkTaskController = new TaskController({ priority: 'user-blocking' });
+    const backgroundWorkTaskController = new TaskController({ priority: 'background' });
 
     scheduler.postTask(doBackgroundWork, { signal: backgroundWorkTaskController.signal });
     scheduler.postTask(doVisibleWork, { signal: visibleWorkTaskController.signal });
