@@ -119,7 +119,7 @@ async function useSchedulerDotYield ({ target }) {
       const isRendering = task();
 
       // Yield to the main thread:
-      await scheduler.yield({ priority: isRendering ? 'user-blocking' : 'user-visible' });
+      await scheduler.yield({ priority: isRendering ? 'user-blocking' : 'user-blocking' });
     }
   } else {
     target.setAttribute("disabled", true);

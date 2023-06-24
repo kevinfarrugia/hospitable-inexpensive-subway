@@ -31,6 +31,11 @@ button:active {
   background: dodgerblue;
 }
 
+button[disabled] {
+  opacity: 0.666;
+  cursor: default;
+}
+
 #box {
   border: 0.125rem solid #000000;
   padding: 1rem;
