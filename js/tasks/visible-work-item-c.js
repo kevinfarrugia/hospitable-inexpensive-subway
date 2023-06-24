@@ -4,5 +4,5 @@ export function visibleWorkItemC () {
   blockingTask();
   document.getElementById("box").classList.toggle("visible");
   
-  return true;
+  return false;
 }
