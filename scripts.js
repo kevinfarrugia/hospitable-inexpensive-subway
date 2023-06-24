@@ -29,20 +29,6 @@ function doSomeBackgroundWork () {
   blockingTask();
 }
 
-async function doVisibleWork () {
-  visibleWorkItemA();
-  await scheduler.yield({ signal: 'inherit' });
-  visibleWorkItemC();
-  await scheduler.yield({ signal: 'inherit' });
-  visibleWorkItemE();
-}
-
-async function doBackgroundWork () {
-  backgroundWorkItemB();
-  await scheduler.yield({ signal: 'inherit', priority: 'user-blocking' });
-  backgroundWorkItemD();
-}
-
 function noChunking () {
   visibleWorkItemA(),
   backgroundWorkItemB(),
@@ -71,19 +57,6 @@ async function chunkingWithPromiseSetTimeout () {
 
     // Yield to the main thread:
     await yieldToMain();
-  }
-}
-
-async function chunkingWithPostTask ({ target }) {
-  if (SCHEDULER_POSTTASK_AVAILABLE) {
-    const visibleWorkTaskController = new TaskController({ priority: 'user-blocking' });
-    const backgroundWorkTaskController = new TaskController({ priority: 'background' });
-
-    scheduler.postTask(doBackgroundWork, { signal: backgroundWorkTaskController.signal });
-    scheduler.postTask(doVisibleWork, { signal: visibleWorkTaskController.signal });
-  } else {
-    target.setAttribute("disabled", true);
-    alert("scheduler.postTask isn't avaialable in this browser.");
   }
 }
 
@@ -156,7 +129,6 @@ async function useSchedulerDotYield ({ target }) {
 // Wire up buttons
 document.getElementById("no-chunking").addEventListener("click", noChunking);
 document.getElementById("chunking-with-promise-settimeout").addEventListener("click", chunkingWithPromiseSetTimeout);
-document.getElementById("chunking-with-posttask").addEventListener("click", chunkingWithPostTask);
 document.getElementById("chunking-with-isinput-pending").addEventListener("click", chunkingWithIsInputPending);
 document.getElementById("chunking-frame-aware").addEventListener("click", frameAwareChunking);
 document.getElementById("show-box").addEventListener("click", toggleVisibility);

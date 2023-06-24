@@ -23,6 +23,12 @@ a {
 
 button {
   cursor: pointer;
+  outline-color: red;
+}
+
+button:active {
+  color: white;
+  background: dodgerblue;
 }
 
 #box {
@@ -35,6 +41,6 @@ button {
   display: block;
 }
 
-button {
-  outline-color: red;
+button > code {
+  font-family: monospace;
 }
