@@ -10,6 +10,7 @@ import { yieldToMain } from "/js/utils/yield-to-main.js";
 import { queueForLater } from "/js/utils/queue-for-later.js";
 import { toggleVisibility } from "/js/utils/toggle-visibility.js";
 import { injectThirdPartyBlockingTasksScript } from "/js/utils/inject-third-party-blocking-tasks-script.js";
+import { injectThirdPartyEventHandlerScript } from "/js/utils/inject-third-party-event-handler-script.js";
 
 /* Functions to simulate work */
 import { visibleWorkItemA } from "/js/tasks/visible-work-item-a.js";
@@ -118,7 +119,7 @@ async function useSchedulerDotYield ({ target }) {
       const isRendering = task();
 
       // Yield to the main thread:
-      await scheduler.yield({ priority: isRendering ? 'user-blocking' : 'background' });
+      await scheduler.yield({ priority: isRendering ? 'user-blocking' : 'user-visible' });
     }
   } else {
     target.setAttribute("disabled", true);
@@ -134,6 +135,7 @@ document.getElementById("chunking-frame-aware").addEventListener("click", frameA
 document.getElementById("show-box").addEventListener("click", toggleVisibility);
 document.getElementById("scheduler-yield").addEventListener("click", useSchedulerDotYield);
 document.getElementById("load-third-party-blocking-tasks").addEventListener("click", injectThirdPartyBlockingTasksScript, { once: true });
+document.getElementById("load-third-party-event-handlers").addEventListener("click", injectThirdPartyEventHandlerScript, { once: true });
 document.getElementById("reload-page").addEventListener("click", () => {
   location.reload();
 });
