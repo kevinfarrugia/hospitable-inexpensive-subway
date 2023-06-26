@@ -1,4 +1,4 @@
-/* global scheduler */
+/* global scheduler TaskController */
 
 /* Constants */
 import { SCHEDULER_POSTTASK_AVAILABLE } from "/js/constants/scheduler-posttask-available.js";
@@ -18,6 +18,7 @@ import { backgroundWorkItemB } from "/js/tasks/background-work-item-b.js";
 import { visibleWorkItemC } from "/js/tasks/visible-work-item-c.js";
 import { backgroundWorkItemD } from "/js/tasks/background-work-item-d.js";
 import { visibleWorkItemE } from "/js/tasks/visible-work-item-e.js";
+import { workItemA } from "/js/tasks/visible-work-item-e.js";
 
 /* Functions that do work using a variety of task management patterns */
 // TODO
@@ -119,12 +120,55 @@ async function useSchedulerDotYield ({ target }) {
       const isRendering = task();
 
       // Yield to the main thread:
-      await scheduler.yield({ priority: isRendering ? 'user-blocking' : 'user-blocking' });
+      await scheduler.yield();
     }
   } else {
     target.setAttribute("disabled", true);
     alert("scheduler.yield isn't avaialable in this browser.");
   }
+}
+
+async function doWork () {
+  // These are tasks that may or may not result
+  // in a visual update to the user interface,
+  // depending on the boolean value they return
+  // (true = rendering update, false = no update).
+  const tasks = [
+    workItemA,
+    workItemB,
+    workItemC,
+    workItemD,
+    workItemE
+  ];
+
+  // Loop over the tasks
+  while (tasks.length > 0) {
+    // Shift the first task off the tasks array:
+    const task = tasks.shift();
+
+    // Run the task and store whether it resulted in a rendering update:
+    const renderingUpdate = task();
+
+    // Figure out how best to yield to the main thread:
+    if (renderingUpdate) {
+      // There was a rendering update, so we'll inherit the priority
+      // ('user-blocking') from the TaskController passed to `scheduler.yield`:
+      await scheduler.yield({ signal: 'inherit' });
+    } else {
+      // There was no rendering update, so yield at a lower priority
+      // by inheriting the signal priority and overriding its priority:
+      await scheduler.yield({ signal: 'inherit', priority: 'background' })
+    }
+  }
+}
+
+function coopYieldingPostTask () {
+  // Create a new TaskController we can pass to `scheduler.yield`.
+  // This instance will execute the task at the highest priority:
+  const controller = new TaskController({ priority: 'user-blocking' });
+
+  // Run the callback, but use the signal from the TaskController:
+  scheduler.postTask(doWork, { signal: controller.signal });
 }
 
 // Wire up buttons
@@ -134,6 +178,7 @@ document.getElementById("chunking-with-isinput-pending").addEventListener("click
 document.getElementById("chunking-frame-aware").addEventListener("click", frameAwareChunking);
 document.getElementById("show-box").addEventListener("click", toggleVisibility);
 document.getElementById("scheduler-yield").addEventListener("click", useSchedulerDotYield);
+document.getElementById("coop-yielding-posttask").addEventListener("click", coopYieldingPostTask);
 document.getElementById("load-third-party-blocking-tasks").addEventListener("click", injectThirdPartyBlockingTasksScript, { once: true });
 document.getElementById("load-third-party-event-handlers").addEventListener("click", injectThirdPartyEventHandlerScript, { once: true });
 document.getElementById("reload-page").addEventListener("click", () => {
