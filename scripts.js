@@ -18,7 +18,11 @@ import { backgroundWorkItemB } from "/js/tasks/background-work-item-b.js";
 import { visibleWorkItemC } from "/js/tasks/visible-work-item-c.js";
 import { backgroundWorkItemD } from "/js/tasks/background-work-item-d.js";
 import { visibleWorkItemE } from "/js/tasks/visible-work-item-e.js";
-import { workItemA } from "/js/tasks/visible-work-item-e.js";
+import { workItemA } from "/js/tasks/work-item-a.js";
+import { workItemB } from "/js/tasks/work-item-b.js";
+import { workItemC } from "/js/tasks/work-item-c.js";
+import { workItemD } from "/js/tasks/work-item-d.js";
+import { workItemE } from "/js/tasks/work-item-e.js";
 
 /* Functions that do work using a variety of task management patterns */
 // TODO
@@ -134,11 +138,11 @@ async function doWork () {
   // depending on the boolean value they return
   // (true = rendering update, false = no update).
   const tasks = [
-    workItemA,
-    workItemB,
-    workItemC,
-    workItemD,
-    workItemE
+    workItemA, // No rendering update
+    workItemB, // Rendering update
+    workItemC, // Rendering update
+    workItemD, // No rendering update
+    workItemE  // No rendering update
   ];
 
   // Loop over the tasks
