@@ -24,9 +24,6 @@ import { workItemC } from "/js/tasks/work-item-c.js";
 import { workItemD } from "/js/tasks/work-item-d.js";
 import { workItemE } from "/js/tasks/work-item-e.js";
 
-/* Functions that do work using a variety of task management patterns */
-// TODO
-
 function doSomeVisibleWork () {
   document.getElementById("box").classList.toggle("visible");
 }
@@ -36,11 +33,14 @@ function doSomeBackgroundWork () {
 }
 
 function noChunking () {
-  visibleWorkItemA(),
-  backgroundWorkItemB(),
-  visibleWorkItemC(),
-  backgroundWorkItemD(),
-  visibleWorkItemE()
+  doSomeVisibleWork();
+  doSomeBackgroundWork();
+
+  // visibleWorkItemA(),
+  // backgroundWorkItemB(),
+  // visibleWorkItemC(),
+  // backgroundWorkItemD(),
+  // visibleWorkItemE()
 }
 
 async function chunkingWithPromiseSetTimeout () {
