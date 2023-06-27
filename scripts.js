@@ -11,6 +11,7 @@ import { queueForLater } from "/js/utils/queue-for-later.js";
 import { toggleVisibility } from "/js/utils/toggle-visibility.js";
 import { injectThirdPartyBlockingTasksScript } from "/js/utils/inject-third-party-blocking-tasks-script.js";
 import { injectThirdPartyEventHandlerScript } from "/js/utils/inject-third-party-event-handler-script.js";
+import { injectCrossOriginIframe } from "/js/utils/inject-crossorigin-iframe.js";
 
 /* Functions to simulate work */
 import { visibleWorkItemA } from "/js/tasks/visible-work-item-a.js";
@@ -128,7 +129,7 @@ async function useSchedulerDotYield ({ target }) {
     }
   } else {
     target.setAttribute("disabled", true);
-    alert("scheduler.yield isn't avaialable in this browser.");
+    alert("scheduler.yield isn't available in this browser.");
   }
 }
 
@@ -185,6 +186,7 @@ document.getElementById("scheduler-yield").addEventListener("click", useSchedule
 document.getElementById("coop-yielding-posttask").addEventListener("click", coopYieldingPostTask);
 document.getElementById("load-third-party-blocking-tasks").addEventListener("click", injectThirdPartyBlockingTasksScript, { once: true });
 document.getElementById("load-third-party-event-handlers").addEventListener("click", injectThirdPartyEventHandlerScript, { once: true });
+document.getElementById("inject-crossorigin-iframe").addEventListener("click", injectCrossOriginIframe, { once: true });
 document.getElementById("reload-page").addEventListener("click", () => {
   location.reload();
 });
