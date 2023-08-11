@@ -49,3 +49,9 @@ button[disabled] {
 button > code {
   font-family: monospace;
 }
+
+#task-queue {
+  border: 0.125rem solid #000000;
+  padding: 0.75rem;
+  font-family: monospace;
+}
