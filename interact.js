@@ -43,7 +43,7 @@ async function runTaskQueueSchedulerDotYield () {
 
 function taskAfterLoopOne () {
   blockingTask();
-  taskOutput.innerHTML += "Task posted after loop 1)<br>";
+  taskOutput.innerHTML += "Task posted after loop 1<br>";
 }
 
 function taskAfterLoopTwo () {
