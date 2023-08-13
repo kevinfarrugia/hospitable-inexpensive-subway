@@ -3,11 +3,12 @@ import { blockingTask } from "/js/utils/blocking-task.js";
 import { yieldToMain } from "/js/utils/yield-to-main.js";
 
 const taskOutput = document.getElementById("task-queue");
+const maxTaskOutputLines = 10;
 let taskOutputLines = 0;
 let intervalId;
 
 function logTask (msg) {
-  if (taskOutputLines <= 20) {
+  if (taskOutputLines <= maxTaskOutputLines) {
     taskOutput.innerHTML += `${msg}<br>`;
     taskOutputLines++;
   }
@@ -21,7 +22,7 @@ function clearTaskLog () {
 async function runTaskQueueSetTimeout () {
   for (const item of [1, 2, 3, 4, 5]) {
     blockingTask();
-    taskOutput.innerHTML += `Processing item ${item}<br>`;
+    logTask(`Processing item ${item}`);
     
     await yieldToMain();
   }
@@ -31,7 +32,7 @@ async function runTaskQueueSchedulerDotYield () {
   if ("scheduler" in window && "yield" in scheduler) {
     for (const item of [1, 2, 3, 4, 5]) {
       blockingTask();
-      taskOutput.innerHTML += `Processing item ${item}<br>`;
+      logTask(`Processing item ${item}`);
 
       await scheduler.yield();
     }
@@ -44,9 +45,11 @@ document.getElementById("setinterval").addEventListener("click", ({ target }) =>
   clearTaskLog();
 
   intervalId = setInterval(() => {
-    blockingTask();
+    if (taskOutputLines <= maxTaskOutputLines) {
+      blockingTask();
     
-    logTask()"Ran blocking task via setInterval<br>";
+      logTask("Ran blocking task via setInterval");
+    }
   });
   
   target.setAttribute("disabled", true);
