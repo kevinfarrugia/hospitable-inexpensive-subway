@@ -1,20 +1,13 @@
+/* global scheduler */
 import { blockingTask } from "/js/utils/blocking-task.js";
 import { yieldToMain } from "/js/utils/yield-to-main.js";
 
 const taskOutput = document.getElementById("task-queue");
 
 async function runTaskQueueSetTimeout () {
-  const taskQueue = [
-    () => { blockingTask(); taskOutput.innerHTML += "Task 1<br>"},
-    () => { blockingTask(); taskOutput.innerHTML += "Task 2<br>"},
-    () => { blockingTask(); taskOutput.innerHTML += "Task 3<br>"},
-    () => { blockingTask(); taskOutput.innerHTML += "Task 4<br>"},
-    () => { blockingTask(); taskOutput.innerHTML += "Task 5<br>"}
-  ];
-  
-  while (taskQueue.length > 0) {
-    const task = taskQueue.shift();
-    task();
+  for (const item of [1, 2, 3, 4, 5]) {
+    blockingTask();
+    taskOutput.innerHTML += `Processing item ${item}<br>`;
     
     await yieldToMain();
   }
@@ -22,22 +15,14 @@ async function runTaskQueueSetTimeout () {
 
 async function runTaskQueueSchedulerDotYield () {
   if ("scheduler" in window && "yield" in scheduler) {
-    const taskQueue = [
-      () => { blockingTask(); taskOutput.innerHTML += "Task 1<br>"},
-      () => { blockingTask(); taskOutput.innerHTML += "Task 2<br>"},
-      () => { blockingTask(); taskOutput.innerHTML += "Task 3<br>"},
-      () => { blockingTask(); taskOutput.innerHTML += "Task 4<br>"},
-      () => { blockingTask(); taskOutput.innerHTML += "Task 5<br>"}
-    ];
-
-    while (taskQueue.length > 0) {
-      const task = taskQueue.shift();
-      task();
+    for (const item of [1, 2, 3, 4, 5]) {
+      blockingTask();
+      taskOutput.innerHTML += `Processing item ${item}<br>`;
 
       await scheduler.yield();
     }
   } else {
-    alert("scheduler.yield isn't available in this browser :(")
+    alert("scheduler.yield isn't available in this browser :(");
   }
 }
 
@@ -56,7 +41,7 @@ document.getElementById("settimeout").addEventListener("click", () => {
   
   runTaskQueueSetTimeout();
   taskAfterLoopOne();
-  taskAfterLoopTwo()
+  taskAfterLoopTwo();
 });
 
 document.getElementById("schedulerdotyield").addEventListener("click", () => {
@@ -64,5 +49,5 @@ document.getElementById("schedulerdotyield").addEventListener("click", () => {
   
   runTaskQueueSchedulerDotYield();
   taskAfterLoopOne();
-  taskAfterLoopTwo()
+  taskAfterLoopTwo();
 });
