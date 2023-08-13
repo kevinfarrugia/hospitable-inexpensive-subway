@@ -22,7 +22,7 @@ function clearTaskLog () {
 async function runTaskQueueSetTimeout () {
   for (const item of [1, 2, 3, 4, 5]) {
     blockingTask();
-    logTask(`Processing item ${item}`);
+    logTask(`Processing loop item ${item}`);
     
     await yieldToMain();
   }
@@ -32,7 +32,7 @@ async function runTaskQueueSchedulerDotYield () {
   if ("scheduler" in window && "yield" in scheduler) {
     for (const item of [1, 2, 3, 4, 5]) {
       blockingTask();
-      logTask(`Processing item ${item}`);
+      logTask(`Processing loop item ${item}`);
 
       await scheduler.yield();
     }
