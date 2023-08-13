@@ -3,6 +3,20 @@ import { blockingTask } from "/js/utils/blocking-task.js";
 import { yieldToMain } from "/js/utils/yield-to-main.js";
 
 const taskOutput = document.getElementById("task-queue");
+let taskOutputLines = 0;
+let intervalId;
+
+function logTask (msg) {
+  if (taskOutputLines <= 20) {
+    taskOutput.innerHTML += `${msg}<br>`;
+    taskOutputLines++;
+  }
+}
+
+function clearTaskLog () {
+  taskOutput.innerHTML = "";
+  taskOutputLines = 0;
+}
 
 async function runTaskQueueSetTimeout () {
   for (const item of [1, 2, 3, 4, 5]) {
@@ -26,38 +40,30 @@ async function runTaskQueueSchedulerDotYield () {
   }
 }
 
-function taskAfterLoopOne () {
-  blockingTask();
-  taskOutput.innerHTML += "Task posted after loop 1<br>";
-}
-
-function taskAfterLoopTwo () {
-  blockingTask();
-  taskOutput.innerHTML += "Task posted after loop 2<br>";
-}
-
 document.getElementById("setinterval").addEventListener("click", ({ target }) => {
-  taskOutput.innerHTML = "";
+  clearTaskLog();
 
-  setInterval(() => {
+  intervalId = setInterval(() => {
+    blockingTask();
     
+    logTask()"Ran blocking task via setInterval<br>";
   });
+  
+  target.setAttribute("disabled", true);
 }, {
   once: true
 });
 
 document.getElementById("settimeout").addEventListener("click", () => {
-  taskOutput.innerHTML = "";
-  
+  clearTaskLog();
   runTaskQueueSetTimeout();
-  taskAfterLoopOne();
-  taskAfterLoopTwo();
 });
 
 document.getElementById("schedulerdotyield").addEventListener("click", () => {
-  taskOutput.innerHTML = "";
-  
+  clearTaskLog();
   runTaskQueueSchedulerDotYield();
-  taskAfterLoopOne();
-  taskAfterLoopTwo();
+});
+
+document.getElementById("reload").addEventListener("click", () => {
+  location.reload();
 });
