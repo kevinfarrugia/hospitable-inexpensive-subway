@@ -6,6 +6,7 @@
     <title>
       Task chunking demo
     </title>
+    <link rel="modulepreload" href="/interact.js">
     <link rel="stylesheet" href="/style.css">
   </head>
   <body>
@@ -15,17 +16,14 @@
       Run blocking tasks periodically (click me first)
     </button>
     <button id="settimeout" tabindex="0">
-      Run tasks, yielding with <code>setTimeout</code>
+      Run loop, yielding with <code>setTimeout</code> on each iteration
     </button>
     <button id="schedulerdotyield" tabindex="0">
-      Run tasks, yielding with <code>scheduler.yield</code>
-    </button>
-    <button id="reload" tabindex="0">
-      Reload the page
+      Run loop, yielding with <code>scheduler.yield</code> on each iteration
     </button>
     <div id="task-queue">
       Task output will show up here.
     </div>
-    <script src="interact.js" type="module"></script>
+    <script src="/interact.js" type="module"></script>
   </body>
 </html>

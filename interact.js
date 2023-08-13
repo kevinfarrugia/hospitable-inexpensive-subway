@@ -66,7 +66,3 @@ document.getElementById("schedulerdotyield").addEventListener("click", () => {
   clearTaskLog();
   runTaskQueueSchedulerDotYield();
 });
-
-document.getElementById("reload").addEventListener("click", () => {
-  location.reload();
-});
