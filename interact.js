@@ -36,6 +36,16 @@ function taskAfterLoopTwo () {
   taskOutput.innerHTML += "Task posted after loop 2<br>";
 }
 
+document.getElementById("setinterval").addEventListener("click", ({ target }) => {
+  taskOutput.innerHTML = "";
+
+  setInterval(() => {
+    
+  });
+}, {
+  once: true
+});
+
 document.getElementById("settimeout").addEventListener("click", () => {
   taskOutput.innerHTML = "";
   
