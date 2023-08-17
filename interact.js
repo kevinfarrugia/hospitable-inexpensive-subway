@@ -8,7 +8,7 @@ let taskOutputLines = 0;
 let intervalId;
 
 function logTask (msg) {
-  if (taskOutputLines <= MAX_TASK_OUTPUT_LINES) {
+  if (taskOutputLines < MAX_TASK_OUTPUT_LINES) {
     TASK_OUTPUT.innerHTML += `${msg}<br>`;
     taskOutputLines++;
   }
@@ -61,7 +61,7 @@ document.getElementById("setinterval").addEventListener("click", ({ target }) =>
   clearTaskLog();
 
   intervalId = setInterval(() => {
-    if (taskOutputLines <= MAX_TASK_OUTPUT_LINES) {
+    if (taskOutputLines < MAX_TASK_OUTPUT_LINES) {
       blockingTask();
     
       logTask("Ran blocking task via setInterval");
