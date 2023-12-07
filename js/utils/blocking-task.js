@@ -1,4 +1,4 @@
-export function blockingTask (ms = 200) {
+export function blockingTask (ms = 500) {
   let arr = [];
   const blockingStart = performance.now();
 
