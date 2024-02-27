@@ -12,23 +12,8 @@ import { injectThirdPartyBlockingTasksScript } from "/js/utils/inject-third-part
 import { injectThirdPartyEventHandlerScript } from "/js/utils/inject-third-party-event-handler-script.js";
 import { injectCrossOriginIframe } from "/js/utils/inject-crossorigin-iframe.js";
 
-function doSomeVisibleWork () {
-  document.getElementById("box").classList.toggle("visible");
-}
-
-function doSomeBackgroundWork () {
-  blockingTask();
-}
-
 function noChunking () {
-  doSomeVisibleWork();
-  doSomeBackgroundWork();
-
-  // visibleWorkItemA(),
-  // backgroundWorkItemB(),
-  // visibleWorkItemC(),
-  // backgroundWorkItemD(),
-  // visibleWorkItemE()
+  blockingTask(5000);
 }
 
 async function chunkingWithPromiseSetTimeout () {
