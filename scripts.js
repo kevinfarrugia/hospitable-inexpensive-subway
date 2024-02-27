@@ -32,7 +32,7 @@ async function chunkingWithPromiseSetTimeout () {
     const task = tasks.shift();
 
     // Run the task:
-    task();
+    task(1000, 5 - tasks.length);
 
     // Yield to the main thread:
     await yieldToMain();
@@ -53,7 +53,7 @@ async function chunkingWithIsInputPending () {
       await yieldToMain();
     } else {
       const task = tasks.shift();
-      task();
+      task(1000, 5 - tasks.length);
     }
   }
 }
